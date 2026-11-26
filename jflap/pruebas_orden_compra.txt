@@ -1,0 +1,10 @@
+# OrdenCompra: cadena | esperado | motivo  (alfabeto: s=solicitar_aprobacion, a=aprobar, r=rechazar, e=emitir_orden, p=recibir_parte, c=completar_recepcion, t=recibir_completa)
+saet | ACEPTA | aprobada, emitida y recibida completa
+saepc | ACEPTA | recepción parcial y luego completada
+saeppc | ACEPTA | dos entregas parciales y cierre
+sr | ACEPTA | rechazada en aprobación
+sre | RECHAZA | Rechazada→Enviada (secuencia inválida del enunciado)
+se | RECHAZA | emitir sin aprobar
+saec | RECHAZA | completar recepción sin recepción parcial previa
+saept | RECHAZA | desde Recepción parcial se cierra con 'completar', no con 'recibir completa'
+sa | RECHAZA | aprobada pero no emitida: incompleto
