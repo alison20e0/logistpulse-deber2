@@ -1,0 +1,8 @@
+{
+  "skus": [
+    {"codigo": "LECHE-1L",  "disponible": 18, "en_orden": 10, "reservado": 5,  "minimo": 30, "objetivo": 50},
+    {"codigo": "YOGURT-200","disponible": 60, "en_orden": 0,  "reservado": 10, "minimo": 20, "objetivo": 80},
+    {"codigo": "QUESO-500", "disponible": 5,  "en_orden": 0,  "reservado": 5,  "minimo": 0,  "objetivo": 25},
+    {"codigo": "MANTEQ-250","disponible": 10, "en_orden": 0,  "reservado": 2,  "minimo": 15, "objetivo": 40, "sugerido_pendiente": 32}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "hoy": "2026-11-26",
+  "lotes": [
+    {"codigo": "L-0105", "sku": "LECHE-1L", "vencimiento": "2026-11-25", "disponible": 40},
+    {"codigo": "L-0112", "sku": "LECHE-1L", "vencimiento": "2026-11-28", "disponible": 12},
+    {"codigo": "L-0110", "sku": "LECHE-1L", "vencimiento": "2026-11-28", "disponible": 8},
+    {"codigo": "L-0120", "sku": "LECHE-1L", "vencimiento": "2026-12-03", "disponible": 0},
+    {"codigo": "L-0131", "sku": "LECHE-1L", "vencimiento": "2026-12-10", "disponible": 30},
+    {"codigo": "Y-0201", "sku": "YOGURT-200", "vencimiento": "2026-11-26", "disponible": 5}
+  ]
+}
