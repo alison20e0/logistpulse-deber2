@@ -1,0 +1,21 @@
+graph P { layout=neato; overlap=false; splines=true; fontname="Helvetica"; node [shape=box style="rounded,filled" fillcolor="#eef4fc" fontname="Helvetica"]; edge [fontname="Helvetica"];
+labelloc=t; label="Planta LOGISTPULSE · rutas mínimas R→D = 11 m (2 empatadas)";
+R [label="R\nRecepción" pos="0,1!",fillcolor="#e5f4ea"];
+A [label="A\nPasillo A" pos="2,2!"];
+B [label="B\nPasillo B" pos="2,0!"];
+C [label="C\nPasillo C" pos="4,-1!"];
+P [label="P\nPicking" pos="4,1!"];
+E [label="E\nEmpaque" pos="6,1!"];
+D [label="D\nDespacho" pos="8,1!",fillcolor="#e5f4ea"];
+R -- A [label="4" color="#9aa8b8"];
+R -- B [label="2" color="#1f5fd1" penwidth=3];
+A -- B [label="1" color="#1f5fd1" penwidth=3];
+A -- P [label="3" color="#1f5fd1" penwidth=3];
+A -- E [label="5" color="#1f5fd1" penwidth=3];
+B -- P [label="7" color="#9aa8b8"];
+B -- C [label="3" color="#9aa8b8"];
+P -- E [label="2" color="#1f5fd1" penwidth=3];
+P -- C [label="2" color="#9aa8b8"];
+C -- E [label="4" color="#9aa8b8"];
+E -- D [label="3" color="#1f5fd1" penwidth=3];
+}
