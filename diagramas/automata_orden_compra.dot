@@ -1,0 +1,20 @@
+digraph G { rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica" style=filled fillcolor="#eef4fc" color="#2f5d8a"]; edge [fontname="Helvetica" fontsize=10 color="#4a5d75"];
+labelloc=t; label="AFD · OrdenCompra  (F = {Rechazada, Recibida})";
+inicio [shape=point width=0.15];
+inicio -> "Borrador";
+"Borrador" [shape=ellipse];
+"EnAprobacion" [shape=ellipse];
+"Aprobada" [shape=ellipse];
+"Rechazada" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Enviada" [shape=ellipse];
+"RecepcionParcial" [shape=ellipse];
+"Recibida" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Borrador" -> "EnAprobacion" [label="s:solicitar_aprobacion"];
+"EnAprobacion" -> "Aprobada" [label="a:aprobar"];
+"EnAprobacion" -> "Rechazada" [label="r:rechazar"];
+"Aprobada" -> "Enviada" [label="e:emitir_orden"];
+"Enviada" -> "RecepcionParcial" [label="p:recibir_parte"];
+"Enviada" -> "Recibida" [label="t:recibir_completa"];
+"RecepcionParcial" -> "RecepcionParcial" [label="p:recibir_parte"];
+"RecepcionParcial" -> "Recibida" [label="c:completar_recepcion"];
+}

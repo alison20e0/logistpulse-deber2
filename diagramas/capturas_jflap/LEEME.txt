@@ -1,0 +1,1 @@
+Coloquen aquí las capturas de JFLAP (Input > Multiple Run) de cada autómata.

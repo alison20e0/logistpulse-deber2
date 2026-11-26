@@ -1,0 +1,18 @@
+digraph G { rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica" style=filled fillcolor="#eef4fc" color="#2f5d8a"]; edge [fontname="Helvetica" fontsize=10 color="#4a5d75"];
+labelloc=t; label="AFD · Reserva  (F = {Consumida, Expirada, Liberada, Rechazada})";
+inicio [shape=point width=0.15];
+inicio -> "Solicitada";
+"Solicitada" [shape=ellipse];
+"Validada" [shape=ellipse];
+"Reservada" [shape=ellipse];
+"Consumida" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Liberada" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Expirada" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Rechazada" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Solicitada" -> "Validada" [label="v:validar"];
+"Solicitada" -> "Rechazada" [label="s:sin_stock"];
+"Validada" -> "Reservada" [label="c:confirmar"];
+"Reservada" -> "Consumida" [label="p:picking_consumir"];
+"Reservada" -> "Liberada" [label="x:cancelar"];
+"Reservada" -> "Expirada" [label="e:vence_plazo"];
+}
