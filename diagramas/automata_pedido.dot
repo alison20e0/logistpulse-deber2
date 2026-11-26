@@ -1,0 +1,22 @@
+digraph G { rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica" style=filled fillcolor="#eef4fc" color="#2f5d8a"]; edge [fontname="Helvetica" fontsize=10 color="#4a5d75"];
+labelloc=t; label="AFD · Pedido  (F = {Cancelado, Entregado})";
+inicio [shape=point width=0.15];
+inicio -> "Borrador";
+"Borrador" [shape=ellipse];
+"Confirmado" [shape=ellipse];
+"Reservado" [shape=ellipse];
+"Preparacion" [shape=ellipse];
+"Empacado" [shape=ellipse];
+"Despachado" [shape=ellipse];
+"Entregado" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Cancelado" [shape=doublecircle,fillcolor="#e5f4ea"];
+"Borrador" -> "Confirmado" [label="c:confirmar"];
+"Borrador" -> "Cancelado" [label="x:cancelar"];
+"Confirmado" -> "Reservado" [label="r:reservar"];
+"Confirmado" -> "Cancelado" [label="x:cancelar"];
+"Reservado" -> "Preparacion" [label="p:iniciar_picking"];
+"Reservado" -> "Cancelado" [label="l:liberar_reserva / x:cancelar"];
+"Preparacion" -> "Empacado" [label="e:empacar"];
+"Empacado" -> "Despachado" [label="d:despachar"];
+"Despachado" -> "Entregado" [label="t:entregar"];
+}
