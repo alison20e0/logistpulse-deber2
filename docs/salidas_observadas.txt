@@ -1,0 +1,96 @@
+
+========================================================================
+FASE A · AUTÓMATAS
+========================================================================
+
+[Pedido] q0=Borrador  F=['Cancelado', 'Entregado']
+  OK  crpedt   -> ACEPTA  | Borrador → Confirmado → Reservado → Preparacion → Empacado → Despachado → Entregado | termina en estado final Entregado
+  OK  crl      -> ACEPTA  | Borrador → Confirmado → Reservado → Cancelado | termina en estado final Cancelado
+  OK  cx       -> ACEPTA  | Borrador → Confirmado → Cancelado | termina en estado final Cancelado
+  OK  x        -> ACEPTA  | Borrador → Cancelado | termina en estado final Cancelado
+  OK  d        -> RECHAZA | Borrador | δ(Borrador, d=despachar) no definida -> q_err (posición 0)
+  OK  crped    -> RECHAZA | Borrador → Confirmado → Reservado → Preparacion → Empacado → Despachado | termina en Despachado, que no es final (proceso incompleto)
+  OK  crpx     -> RECHAZA | Borrador → Confirmado → Reservado → Preparacion | δ(Preparacion, x=cancelar) no definida -> q_err (posición 3)
+  OK  xc       -> RECHAZA | Borrador → Cancelado | δ(Cancelado, c=confirmar) no definida -> q_err (posición 1)
+  OK  cp       -> RECHAZA | Borrador → Confirmado | δ(Confirmado, p=iniciar_picking) no definida -> q_err (posición 1)
+  OK  λ        -> RECHAZA | Borrador | termina en Borrador, que no es final (proceso incompleto)
+
+[Reserva] q0=Solicitada  F=['Consumida', 'Expirada', 'Liberada', 'Rechazada']
+  OK  vcp      -> ACEPTA  | Solicitada → Validada → Reservada → Consumida | termina en estado final Consumida
+  OK  vcx      -> ACEPTA  | Solicitada → Validada → Reservada → Liberada | termina en estado final Liberada
+  OK  vce      -> ACEPTA  | Solicitada → Validada → Reservada → Expirada | termina en estado final Expirada
+  OK  s        -> ACEPTA  | Solicitada → Rechazada | termina en estado final Rechazada
+  OK  vp       -> RECHAZA | Solicitada → Validada | δ(Validada, p=picking_consumir) no definida -> q_err (posición 1)
+  OK  p        -> RECHAZA | Solicitada | δ(Solicitada, p=picking_consumir) no definida -> q_err (posición 0)
+  OK  scp      -> RECHAZA | Solicitada → Rechazada | δ(Rechazada, c=confirmar) no definida -> q_err (posición 1)
+  OK  vcpx     -> RECHAZA | Solicitada → Validada → Reservada → Consumida | δ(Consumida, x=cancelar) no definida -> q_err (posición 3)
+  OK  vc       -> RECHAZA | Solicitada → Validada → Reservada | termina en Reservada, que no es final (proceso incompleto)
+
+[OrdenCompra] q0=Borrador  F=['Rechazada', 'Recibida']
+  OK  saet     -> ACEPTA  | Borrador → EnAprobacion → Aprobada → Enviada → Recibida | termina en estado final Recibida
+  OK  saepc    -> ACEPTA  | Borrador → EnAprobacion → Aprobada → Enviada → RecepcionParcial → Recibida | termina en estado final Recibida
+  OK  saeppc   -> ACEPTA  | Borrador → EnAprobacion → Aprobada → Enviada → RecepcionParcial → RecepcionParcial → Recibida | termina en estado final Recibida
+  OK  sr       -> ACEPTA  | Borrador → EnAprobacion → Rechazada | termina en estado final Rechazada
+  OK  sre      -> RECHAZA | Borrador → EnAprobacion → Rechazada | δ(Rechazada, e=emitir_orden) no definida -> q_err (posición 2)
+  OK  se       -> RECHAZA | Borrador → EnAprobacion | δ(EnAprobacion, e=emitir_orden) no definida -> q_err (posición 1)
+  OK  saec     -> RECHAZA | Borrador → EnAprobacion → Aprobada → Enviada | δ(Enviada, c=completar_recepcion) no definida -> q_err (posición 3)
+  OK  saept    -> RECHAZA | Borrador → EnAprobacion → Aprobada → Enviada → RecepcionParcial | δ(RecepcionParcial, t=recibir_completa) no definida -> q_err (posición 4)
+  OK  sa       -> RECHAZA | Borrador → EnAprobacion → Aprobada | termina en Aprobada, que no es final (proceso incompleto)
+
+========================================================================
+FASE B · PLANTA Y RUTA DEL AMR (Dijkstra)
+========================================================================
+|V|=7 |E|=11 dirigido=False origen=R destino=D
+
+E1 Planta completa (bloqueos: zonas=[], pasillos=[])
+  ruta mínima: R → B → A → E → D  (11 m)
+  ruta mínima: R → B → A → P → E → D  (11 m)
+
+E2 Pasillo A–E en mantenimiento (bloqueos: zonas=[], pasillos=[('A', 'E')])
+  ruta mínima: R → B → A → P → E → D  (11 m)
+
+E3 Zona de Picking bloqueada (bloqueos: zonas=['P'], pasillos=[])
+  ruta mínima: R → B → A → E → D  (11 m)
+
+E4 Pasillos A y C cerrados (bloqueos: zonas=['A', 'C'], pasillos=[])
+  ruta mínima: R → B → P → E → D  (14 m)
+
+E5 Empaque bloqueado (sin ruta) (bloqueos: zonas=['E'], pasillos=[])
+  sin ruta: dist[D] = ∞
+
+BFS (menos pasillos, sin pesos): R → A → E → D
+
+========================================================================
+FASE C · FEFO Y REPOSICIÓN
+========================================================================
+FEFO LECHE-1L pedido=25 política=parcial: COMPLETO plan=[('L-0110', 8), ('L-0112', 12), ('L-0131', 5)] pendiente=0
+FEFO LECHE-1L pedido=60 política=parcial: PARCIAL plan=[('L-0110', 8), ('L-0112', 12), ('L-0131', 30)] pendiente=10
+FEFO LECHE-1L pedido=60 política=rechazar: RECHAZADO plan=[] pendiente=60
+Reposición LECHE-1L    posición= 23 sugerencia=27
+Reposición YOGURT-200  posición= 50 sugerencia=0
+Reposición QUESO-500   posición=  0 sugerencia=25
+Reposición MANTEQ-250  posición= 40 sugerencia=0
+
+========================================================================
+FASE D · DIEZ CORREOS
+========================================================================
+P1 Durán→Norte: ['Durán', 'Quito', 'Norte']
+P1 Quito→Sur  : None
+P1 Durán→Norte con Quito–Norte cerrado: None
+P2 tiempo mínimo Quito→Guayaquil = 8 h; rutas óptimas: [['Quito', 'Ambato', 'Guayaquil'], ['Quito', 'Latacunga', 'Guayaquil']]
+P3 flujo máximo = 10 camiones/día
+   aumento por Planta → Guayaquil → Clientes (+5) acumulado=5
+   aumento por Planta → Quito → Clientes (+4) acumulado=9
+   aumento por Planta → Quito → Guayaquil → Clientes (+1) acumulado=10
+   flujo por tramo: {('Planta', 'Quito'): 5, ('Planta', 'Guayaquil'): 5, ('Quito', 'Clientes'): 4, ('Guayaquil', 'Clientes'): 6, ('Quito', 'Guayaquil'): 1}
+   corte mínimo (certifica optimalidad): [('Quito', 'Clientes', 4), ('Guayaquil', 'Clientes', 6)] capacidad = 10
+N1 isomorfismo A≅B: [1, 0, 2] verificado: True
+N2 factor de 91 en [2,10]: 7 verificado: True | N=97,B=10 -> None
+N3 5^x ≡ 8 (mod 23), x≤10: 6 verificado: True | con B=5 -> None
+N4 triángulo: [0, 2, 1] verificado: True | grafo asimétrico 6 vértices -> None
+C1 DPLL: {'R1M': True, 'R2M': False, 'S1M': False, 'AND': True, 'EXT': True} nodos=2 verificado: True
+C1 variante con restricciones extra: None (insatisfacible)
+C2 L=20: recorrido ['Planta', 'Quito', 'Guayaquil', 'Planta'] costo=15 verificado: True
+C2 6 centros: Held–Karp óptimo ([0, 5, 4, 2, 3, 1, 0], 26); vecino más cercano ([0, 1, 4, 5, 2, 3, 0], 33); ¿≤28? exacto=True heurística=False
+C3 k=1: {'B'} verificado: True
+C3 grande k=4: ['Z1', 'Z2', 'Z4', 'Z5'] | k=3: None | 2-aprox: ['Z1', 'Z2', 'Z3', 'Z4', 'Z5', 'Z6']
