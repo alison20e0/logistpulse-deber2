@@ -1,0 +1,27 @@
+{
+  "descripcion": "Planta LOGISTPULSE (Figura 5 del enunciado). Grafo NO dirigido: los pasillos se recorren en ambos sentidos. Pesos = distancia en metros (no negativos).",
+  "dirigido": false,
+  "unidad": "m",
+  "vertices": {
+    "R": "Recepción",
+    "A": "Pasillo A",
+    "B": "Pasillo B",
+    "C": "Pasillo C",
+    "P": "Picking",
+    "E": "Empaque",
+    "D": "Despacho"
+  },
+  "aristas": [
+    ["R", "A", 4], ["R", "B", 2], ["A", "B", 1], ["A", "P", 3], ["A", "E", 5],
+    ["B", "P", 7], ["B", "C", 3], ["P", "E", 2], ["P", "C", 2], ["C", "E", 4],
+    ["E", "D", 3]
+  ],
+  "amr": {"origen": "R", "destino": "D"},
+  "escenarios": [
+    {"id": "E1", "nombre": "Planta completa", "zonas_bloqueadas": [], "pasillos_bloqueados": []},
+    {"id": "E2", "nombre": "Pasillo A–E en mantenimiento", "zonas_bloqueadas": [], "pasillos_bloqueados": [["A", "E"]]},
+    {"id": "E3", "nombre": "Zona de Picking bloqueada", "zonas_bloqueadas": ["P"], "pasillos_bloqueados": []},
+    {"id": "E4", "nombre": "Pasillos A y C cerrados", "zonas_bloqueadas": ["A", "C"], "pasillos_bloqueados": []},
+    {"id": "E5", "nombre": "Empaque bloqueado (sin ruta)", "zonas_bloqueadas": ["E"], "pasillos_bloqueados": []}
+  ]
+}
