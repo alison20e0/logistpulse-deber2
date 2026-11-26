@@ -1,0 +1,11 @@
+# Pedido: cadena | esperado | motivo  (alfabeto: c=confirmar, r=reservar, p=iniciar_picking, e=empacar, d=despachar, t=entregar, x=cancelar, l=liberar_reserva)
+crpedt | ACEPTA | flujo completo Borrador→…→Entregado (secuencia del enunciado)
+crl | ACEPTA | se reserva y luego se libera la reserva: cierre en Cancelado
+cx | ACEPTA | se confirma y se cancela antes de reservar
+x | ACEPTA | borrador cancelado
+d | RECHAZA | Borrador→Despachado: δ(Borrador,d) no existe (secuencia inválida del enunciado)
+crped | RECHAZA | despachado pero no entregado: termina en estado no final
+crpx | RECHAZA | cancelar durante Preparación no está permitido en el modelo
+xc | RECHAZA | Cancelado no tiene transiciones de salida
+cp | RECHAZA | picking sin reserva previa
+λ | RECHAZA | cadena vacía: el pedido queda en Borrador

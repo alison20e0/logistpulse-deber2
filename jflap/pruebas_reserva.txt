@@ -1,0 +1,10 @@
+# Reserva: cadena | esperado | motivo  (alfabeto: v=validar, s=sin_stock, c=confirmar, p=picking_consumir, x=cancelar, e=vence_plazo)
+vcp | ACEPTA | Solicitada→Validada→Reservada→Consumida (secuencia del enunciado)
+vcx | ACEPTA | reserva cancelada: Liberada
+vce | ACEPTA | vence el plazo: Expirada
+s | ACEPTA | sin stock: Rechazada
+vp | RECHAZA | consumir una reserva que nunca fue confirmada
+p | RECHAZA | consumir sin validar ni confirmar
+scp | RECHAZA | Rechazada es terminal: no puede confirmarse
+vcpx | RECHAZA | no se puede cancelar una reserva ya consumida
+vc | RECHAZA | queda en Reservada: proceso incompleto
