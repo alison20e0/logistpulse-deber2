@@ -1,4 +1,4 @@
-# Sprint 3 · Diez correos, decidibilidad y release (semana 3)
+# Sprint 3 · Diez correos, decidibilidad y release (26 de noviembre de 2026)
 
 **Objetivo:** analizar los diez correos, conectar decidibilidad, computabilidad y P/NP, y presentar resultados.
 **Historias:** H10–H22 · **Tags:** `sprint-3`, `v1.0` (release)
@@ -9,7 +9,7 @@
 - Nota de una página sobre la parada.
 - Informe PDF en `entrega/`; suite completa con `pytest`.
 
-## Retrospectiva (completar en equipo)
+## Retrospectiva 
 | Qué funcionó | Qué mejorar | Lecciones |
 |---|---|---|
-| | | |
+| Las diez fichas con su verificador y su reducción, y las 128 pruebas en verde. Detectamos que el texto del correo C3 en el simulador describe otro problema (Dominating Set) y lo dejamos anotado. | Juntamos muchas tareas al final y los sprints se comprimieron en dos días. |Repartir el trabajo desde el primer día y hacer commits más pequeños durante el trabajo. |
