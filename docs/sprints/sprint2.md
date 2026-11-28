@@ -8,7 +8,7 @@
 - FEFO con desempate por código, exclusión de lotes vencidos o vacíos y políticas *parcial*/*rechazar*.
 - Reposición idempotente (OC abiertas y sugerencias pendientes cuentan en la posición).
 - Pruebas normales, de límite e inválidas en `tests/test_grafo.py` y `tests/test_inventario.py`.
-- Revisión por pares de las cotas Big-O: (completar con el nombre del revisor).
+- Revisión por pares de las cotas Big-O: Renata Novoa (revisó el trabajo de Alison Estrella).
 
 ## Retrospectiva 
 | Qué funcionó | Qué mejorar | Acción para el sprint 3 |
