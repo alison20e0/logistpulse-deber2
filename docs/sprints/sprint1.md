@@ -14,3 +14,4 @@
 |---|---|---|
 | Usar símbolos de una letra facilitó probar en JFLAP | Discutimos tarde qué estados son finales | Acordar los criterios de modelado antes de dibujar |
 | Los tres autómatas (pedido, reserva y orden de compra) quedaron modelados y las 28 secuencias de prueba dan el resultado esperado. | Dejamos las capturas de JFLAP para el final, y por eso el sprint no se pudo cerrar del todo. | Probar en JFLAP y guardar las capturas antes de dar un sprint por terminado. |
+| La documentación estaba bien organizada y los criterios de revisión eran claros | Coordinar con mayor anticipación las revisiones cruzadas para no dejar cambios al final | Revisar los avances de cada sprint con al menos un día de margen antes del cierre |
