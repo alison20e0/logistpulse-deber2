@@ -2,7 +2,7 @@
 
 Decisiones, algoritmos y límites computacionales: autómatas de pedidos, reservas y compras; ruta del AMR con Dijkstra; FEFO y reposición; y el análisis P / NP / NP-completo de los 10 correos del simulador.
 
-**Equipo:** Integrante 1 · Integrante 2 · Integrante 3 · Integrante 4 *(reemplazar por los nombres)*
+**Equipo:** Alison Estrella y Renata Novoa
 
 ## Ejecutar
 

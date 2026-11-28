@@ -1,0 +1,368 @@
+LOGISTPULSE · LABORATORIO DE DECIDIBILIDAD, P Y NP
+Estudiante: Alison Estrella y Renata Novoa · 00341975 y 00341963
+
+RÚBRICA DE REVISIÓN POR CASO: clasificación (1), algoritmo (1), decidibilidad (1), computabilidad (1), complejidad (2), código y pruebas (4).
+
+P1 · ¿Puede llegar el envío a la zona Norte?
+Clasificación: P (coincide)
+Algoritmo: BFS (coincide)
+Decidibilidad: Decidible
+Computabilidad: Sí existe un procedimiento efectivo. BFS visita cada vértice a lo sumo una vez (conjunto de visitados), así que tras V extracciones la cola se vacía: termina con Sí al alcanzar Norte o con No al agotar la cola. Respuesta: Sí, Durán→Quito→Norte.
+Complejidad: Entrada G = (V, E) como lista de adyacencia. Tiempo O(V+E) porque cada vértice entra a la cola una vez y cada arista se revisa una vez; espacio O(V) por la cola, los visitados y los padres.
+Código:
+# P1 · Alcanzabilidad con BFS. Entrada: lista de tramos dirigidos. O(V+E) tiempo, O(V) espacio.
+from collections import deque
+
+def construir(tramos):
+    g = {}
+    for u, v in tramos:
+        g.setdefault(u, []).append(v)
+        g.setdefault(v, [])
+    return g
+
+def alcanzable(g, origen, destino):
+    if origen not in g or destino not in g:
+        return None
+    padre, cola = {origen: None}, deque([origen])
+    while cola:                          # termina: cada vértice entra una sola vez
+        u = cola.popleft()
+        if u == destino:
+            camino = []
+            while u is not None:
+                camino.append(u); u = padre[u]
+            return camino[::-1]          # certificado del "Sí"
+        for v in g[u]:
+            if v not in padre:
+                padre[v] = u; cola.append(v)
+    return None                          # cola vacía -> "No"
+
+red = construir([('Durán','Quito'), ('Durán','Guayaquil'), ('Quito','Norte'), ('Guayaquil','Sur')])
+assert alcanzable(red, 'Durán', 'Norte') == ['Durán', 'Quito', 'Norte']    # alcanzable
+assert alcanzable(red, 'Quito', 'Sur') is None                               # no alcanzable
+assert alcanzable(construir([('Durán','Quito'), ('Durán','Guayaquil'), ('Guayaquil','Sur')]), 'Durán', 'Norte') is None  # vía cerrada
+assert alcanzable(red, 'Durán', 'Durán') == ['Durán']                       # límite
+print(alcanzable(red, 'Durán', 'Norte'))   # ['Durán', 'Quito', 'Norte']
+
+
+P2 · Ruta mínima entre centros de distribución
+Clasificación: P (coincide)
+Algoritmo: Dijkstra (coincide)
+Decidibilidad: Decidible
+Computabilidad: Computable y decidible en su versión "¿costo ≤ K?". Cada vértice se cierra una sola vez y el heap recibe ≤ E+1 inserciones, así que termina. Requiere pesos ≥ 0: con un peso negativo un nodo cerrado podría mejorar después (en ese caso habría que usar Bellman–Ford). Resultado: 8 h, con empate Quito→Ambato→Guayaquil y Quito→Latacunga→Guayaquil; se guardan dist[ ] y pred[ ] para reconstruir.
+Complejidad: Entrada: grafo con V vértices y E aristas. Tiempo O((V+E) log V) con heap binario y lista de adyacencia; espacio O(V+E).
+Código:
+# P2 · Dijkstra (pesos >= 0). O((V+E) log V) tiempo, O(V+E) espacio. Guarda pred[] para reconstruir.
+import heapq
+
+def dijkstra(g, origen):
+    for u in g:
+        for _, w in g[u]:
+            if w < 0:
+                raise ValueError('Dijkstra no admite pesos negativos (usar Bellman–Ford)')
+    dist = {v: float('inf') for v in g}; pred = {v: None for v in g}
+    dist[origen] = 0; cola = [(0, origen)]; cerrados = set()
+    while cola:
+        d, u = heapq.heappop(cola)
+        if u in cerrados:
+            continue
+        cerrados.add(u)                  # cada vértice se cierra una vez -> termina
+        for v, w in g[u]:
+            if d + w < dist[v]:
+                dist[v], pred[v] = d + w, u
+                heapq.heappush(cola, (dist[v], v))
+    return dist, pred
+
+def ruta(pred, destino):
+    r = []
+    while destino is not None:
+        r.append(destino); destino = pred[destino]
+    return r[::-1]
+
+g = {'Quito': [('Latacunga', 2), ('Ambato', 5)], 'Latacunga': [('Guayaquil', 6)],
+     'Ambato': [('Guayaquil', 3)], 'Guayaquil': []}
+dist, pred = dijkstra(g, 'Quito')
+assert dist['Guayaquil'] == 8            # empate: Quito-Latacunga-Guayaquil y Quito-Ambato-Guayaquil
+try:
+    dijkstra({'a': [('b', -1)], 'b': []}, 'a'); assert False
+except ValueError:
+    pass                                 # entrada inválida rechazada
+print(dist, ruta(pred, 'Guayaquil'))     # 8 h, ['Quito', 'Latacunga', 'Guayaquil']
+
+
+P3 · Máximo de camiones hacia clientes
+Clasificación: P (coincide)
+Algoritmo: Edmonds–Karp (coincide)
+Decidibilidad: Decidible
+Computabilidad: Termina porque cada camino aumentante (hallado con BFS) sube el flujo en ≥ 1 con capacidades enteras, y Edmonds–Karp hace O(V·E) aumentos independientemente de las capacidades. Flujo máximo = 10 camiones/día, certificado por el corte {Quito→Clientes 4, Guayaquil→Clientes 6}. La salida de planta (12) no es el flujo real.
+Complejidad: Entrada: red con V nodos y E tramos con capacidades. Tiempo O(V·E²); espacio O(V+E) por el grafo residual.
+Código:
+# P3 · Edmonds–Karp. O(V·E²) tiempo, O(V+E) espacio. Imprime el registro de aumentos.
+from collections import deque
+
+def edmonds_karp(tramos, s, t):
+    r = {}
+    for u, v, c in tramos:
+        r.setdefault(u, {}); r.setdefault(v, {})
+        r[u][v] = r[u].get(v, 0) + c; r[v].setdefault(u, 0)
+    flujo = 0
+    while True:
+        padre, q = {s: None}, deque([s])
+        while q and t not in padre:      # BFS: camino aumentante más corto
+            u = q.popleft()
+            for v, c in r[u].items():
+                if c > 0 and v not in padre:
+                    padre[v] = u; q.append(v)
+        if t not in padre:
+            return flujo                 # no hay camino aumentante: flujo máximo
+        camino, v = [], t
+        while v != s:
+            camino.append((padre[v], v)); v = padre[v]
+        cuello = min(r[a][b] for a, b in camino)
+        for a, b in camino:
+            r[a][b] -= cuello; r[b][a] += cuello   # arista directa e inversa
+        flujo += cuello
+        print('aumento', [a for a, _ in reversed(camino)] + [t], '+', cuello, '=', flujo)
+
+red = [('Planta','Quito',7), ('Planta','Guayaquil',5), ('Quito','Clientes',4),
+       ('Guayaquil','Clientes',6), ('Quito','Guayaquil',2)]
+f = edmonds_karp(red, 'Planta', 'Clientes')
+assert f == 10 == 4 + 6                  # = capacidad del corte {Quito->Clientes, Guayaquil->Clientes}
+assert edmonds_karp([('a','b',3)], 'b', 'a') == 0   # límite: sin camino
+print('flujo máximo:', f)                 # 10 camiones/día (no 12 = 7+5)
+
+
+N1 · Comparar topologías equivalentes
+Clasificación: NP (coincide)
+Algoritmo: Búsqueda exhaustiva de permutaciones (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay n! biyecciones finitas y se verifica cada una. Certificado para el "Sí": la biyección p; se verifica en O(n²) comprobando A[i][j] = B[p(i)][p(j)]. Por lo tanto está en NP, sin que eso implique que sea NP-completo. Resultado: Sí, p = [1,0,2].
+Complejidad: Entrada: dos matrices n×n. Búsqueda O(n!·n²), verificación O(n²), espacio O(n²).
+Código:
+# N1 · Isomorfismo: búsqueda O(n!·n²) + verificador del certificado O(n²).
+from itertools import permutations
+
+def verificar(A, B, p):                  # certificado: biyección p
+    n = len(A)
+    return sorted(p) == list(range(n)) and all(A[i][j] == B[p[i]][p[j]] for i in range(n) for j in range(n))
+
+def buscar(A, B):
+    if len(A) != len(B) or sorted(map(sum, A)) != sorted(map(sum, B)):
+        return None                      # poda: secuencias de grados distintas
+    for p in permutations(range(len(A))):
+        if verificar(A, B, p):
+            return list(p)
+    return None
+
+A = [[0,1,0],[1,0,1],[0,1,0]]
+B = [[0,1,1],[1,0,0],[1,0,0]]
+p = buscar(A, B)
+assert p == [1, 0, 2] and verificar(A, B, p)
+assert not verificar(A, B, [0, 1, 2])                    # certificado falso
+assert buscar(A, [[0,1,1],[1,0,1],[1,1,0]]) is None      # no isomorfos
+print('isomorfos:', p is not None, 'certificado:', p)
+
+
+N2 · ¿Tiene N un factor en este intervalo?
+Clasificación: NP (coincide)
+Algoritmo: Prueba por división exhaustiva (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay B−1 candidatos finitos. Certificado d; se verifica con 2 ≤ d ≤ B y N mod d = 0, una sola división, en O(L²) con L = log N: polinómico, así que está en NP. Resultado: d = 7.
+Complejidad: Entrada: N y B en binario. Búsqueda O(B·L²), exponencial en el tamaño binario (B ≈ 2^(log B)); verificación O(L²); espacio O(L).
+Código:
+# N2 · Factor acotado. Buscar: O(B·L²) (exponencial en L = bits). Verificar: O(L²).
+def buscar_divisor(N, B):
+    for d in range(2, min(B, N - 1) + 1):
+        if N % d == 0:
+            return d
+    return None
+
+def verificar_divisor(N, B, d):
+    return 2 <= d <= B and N % d == 0
+
+N, B = 91, 10
+d = buscar_divisor(N, B)
+assert d == 7 and verificar_divisor(N, B, d)
+assert not verificar_divisor(91, 10, 13)   # divide, pero fuera del intervalo
+assert buscar_divisor(97, 10) is None      # primo: respuesta "No"
+assert buscar_divisor(4, 2) == 2           # límite d = B
+print(d, verificar_divisor(N, B, d))       # 7 True
+
+
+N3 · ¿Existe exponente x que produzca h?
+Clasificación: NP (coincide)
+Algoritmo: Búsqueda exhaustiva con exponenciación modular (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay B+1 candidatos. Certificado x; se verifica con pow(g, x, p) por cuadrados repetidos en O(log B·(log p)²): polinómico, así que está en NP. Resultado: x = 6.
+Complejidad: Entrada: p, g, h y B en binario. Búsqueda O(B·(log p)²), exponencial en log B; verificación polinómica; espacio O(log p).
+Código:
+# N3 · Logaritmo discreto acotado. Buscar: B multiplicaciones (exponencial en log B).
+# Verificar: pow(g, x, p) por cuadrados repetidos, O(log B · (log p)²): polinómico.
+def buscar(p, g, h, B):
+    valor = 1
+    for x in range(B + 1):
+        if valor == h % p:
+            return x
+        valor = (valor * g) % p
+    return None
+
+def verificar(p, g, h, B, x):
+    return 0 <= x <= B and pow(g, x, p) == h % p
+
+x = buscar(23, 5, 8, 10)
+assert x == 6 and verificar(23, 5, 8, 10, x)
+assert buscar(23, 5, 8, 5) is None          # límite: x = 6 queda fuera de B
+assert not verificar(23, 5, 8, 10, 11)      # certificado fuera de rango
+print('x =', x, verificar(23, 5, 8, 10, x)) # x = 6 True
+
+
+N4 · ¿La topología tiene una simetría?
+Clasificación: NP (coincide)
+Algoritmo: Permutaciones + verificación de adyacencia (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible al enumerar las n!−1 permutaciones no identidad. Si ninguna preserva las adyacencias, se agotó un espacio finito y la respuesta es No. Certificado: la permutación, verificable en O(n²), así que está en NP. Resultado: p = [0,2,1].
+Complejidad: Entrada: matriz n×n. Búsqueda O(n!·n²), verificación O(n²), espacio O(n²).
+Código:
+# N4 · Automorfismo no trivial: búsqueda O(n!·n²), verificador O(n²).
+from itertools import permutations
+
+def verificar(A, p):
+    n = len(A)
+    return (sorted(p) == list(range(n)) and list(p) != list(range(n))
+            and all(A[i][j] == A[p[i]][p[j]] for i in range(n) for j in range(n)))
+
+def buscar(A):
+    for p in permutations(range(len(A))):
+        if verificar(A, p):
+            return list(p)
+    return None          # se agotaron las n!-1 permutaciones -> "No"
+
+triangulo = [[0,1,1],[1,0,1],[1,1,0]]
+p = buscar(triangulo)
+assert p == [0, 2, 1] and verificar(triangulo, p)
+assert not verificar(triangulo, [0, 1, 2])                     # la identidad no cuenta
+asim = [[0,1,1,1,0,0],[1,0,1,0,1,0],[1,1,0,0,0,0],[1,0,0,0,0,1],[0,1,0,0,0,0],[0,0,0,1,0,0]]
+assert buscar(asim) is None                                    # grafo asimétrico
+print('automorfismo:', p)
+
+
+C1 · ¿Hay una asignación que cumpla todas las reglas?
+Clasificación: NP-completo (coincide)
+Algoritmo: DPLL / retroceso con poda (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay 2ⁿ asignaciones finitas. DPLL termina porque cada rama fija ≥ 1 variable. Está en NP (la asignación se verifica en O(m)) y es NP-completo por Cook–Levin y SAT ≤p 3-SAT. Resultado: satisfacible (por ejemplo R1M=V, R2M=F, S1M=F, AND=V, EXT=V).
+Complejidad: Entrada: n variables y m cláusulas. Tiempo O(2ⁿ·m) en el peor caso; verificación O(m); espacio O(n·m).
+Código:
+# C1 · 3-SAT con DPLL (propagación unitaria + ramificación). Peor caso O(2^n·m). Verificador O(m).
+# Variables: 1 R1M, 2 R2M (refrigerados en la mañana), 3 S1M (seco en la mañana), 4 AND (andén frío mañana), 5 EXT (turno extra)
+def verificar(clausulas, a):
+    return all(any(a.get(abs(l)) == (l > 0) for l in c) for c in clausulas)
+
+def simplificar(cls, lit):
+    out = []
+    for c in cls:
+        if lit in c:
+            continue
+        r = [l for l in c if l != -lit]
+        if not r:
+            return None          # conflicto
+        out.append(r)
+    return out
+
+def dpll(cls, a=None):
+    a = dict(a or {})
+    while True:                  # propagación unitaria
+        unit = next((c[0] for c in cls if len(c) == 1), None)
+        if unit is None:
+            break
+        a[abs(unit)] = unit > 0
+        cls = simplificar(cls, unit)
+        if cls is None:
+            return None
+    if not cls:
+        return a
+    v = abs(cls[0][0])
+    for lit in (v, -v):          # ramificación: cada rama fija una variable -> termina
+        sub = simplificar(cls, lit)
+        if sub is not None:
+            r = dpll(sub, {**a, v: lit > 0})
+            if r is not None:
+                return r
+    return None
+
+reglas = [[1,2,3], [-1,-2], [-1,4], [-2,4], [1,2,-4], [3,5,-1], [-3,-4,5], [-5,1,2]]
+sol = dpll(reglas)
+sol = {v: sol.get(v, False) for v in range(1, 6)}
+assert verificar(reglas, sol)
+assert dpll(reglas + [[-1], [-2], [-3]]) is None     # variante insatisfacible
+assert not verificar(reglas, {v: False for v in range(1, 6)})
+print('asignación:', sol)
+
+
+C2 · ¿Existe una ruta hamiltoniana dentro del presupuesto?
+Clasificación: NP-completo (coincide)
+Algoritmo: Backtracking / enumerar permutaciones (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay (n−1)! recorridos. La versión de decisión es "¿costo ≤ L?" y no "el recorrido mínimo". Está en NP (se verifica en O(n)) y es NP-completo por HAM-CYCLE ≤p TSP (peso 1 si hay arista, 2 si no, L = n). Resultado: Planta→Quito→Guayaquil→Planta = 15 ≤ 20.
+Complejidad: Entrada: matriz de distancias n×n y L. Búsqueda O(n!·n); Held–Karp O(n²·2ⁿ) para la optimización; verificación O(n).
+Código:
+# C2 · TSP de DECISIÓN: ¿existe un recorrido cerrado con costo <= L? Búsqueda O(n!·n), verificación O(n).
+from itertools import permutations
+
+def costo(d, r):
+    return sum(d[r[i]][r[i + 1]] for i in range(len(r) - 1))
+
+def verificar(d, L, r):
+    n = len(d)
+    return len(r) == n + 1 and r[0] == r[-1] and sorted(r[:-1]) == list(range(n)) and costo(d, r) <= L
+
+def existe_recorrido(d, L):          # se detiene en el primer recorrido válido (decisión, no optimización)
+    for p in permutations(range(1, len(d))):
+        r = [0, *p, 0]
+        if costo(d, r) <= L:
+            return r, costo(d, r)
+    return None
+
+d = [[0,4,8],[4,0,3],[8,3,0]]        # Planta, Quito, Guayaquil (km)
+res = existe_recorrido(d, 20)
+assert res == ([0, 1, 2, 0], 15) and verificar(d, 20, res[0])
+assert existe_recorrido(d, 14) is None              # límite: L menor que el óptimo
+assert not verificar(d, 20, [0, 1, 1, 0])          # repite un centro
+print(res)                                          # ([0, 1, 2, 0], 15)
+
+
+C3 · ¿Bastan k almacenes para cubrir todas las zonas?
+Clasificación: NP-completo (coincide)
+Algoritmo: Backtracking / ramificación (coincide)
+Decidibilidad: Decidible
+Computabilidad: Decidible porque hay ≤ 2^V subconjuntos. Está en NP (se verifica que |S| ≤ k y que toda arista tenga un extremo en S, en O(V+E)) y es NP-completo por 3-SAT ≤p VC (Karp) e IS ≤p VC (V∖I). Resultado: S = {B} con k = 1.
+Complejidad: Entrada: grafo G = (V, E) y k. Exacto O(2^V·E); la 2-aproximación cuesta O(V+E); verificación O(V+E).
+Código:
+# C3 · Vertex Cover: ¿<= k zonas cubren todos los corredores? Búsqueda O(2^V·E), verificador O(V+E).
+from itertools import combinations
+
+def verificar(corredores, k, S):
+    S = set(S)
+    return len(S) <= k and all(u in S or v in S for u, v in corredores)
+
+def buscar(corredores, k):
+    zonas = sorted({z for e in corredores for z in e})
+    for t in range(min(k, len(zonas)) + 1):        # ramifica por tamaño creciente
+        for S in combinations(zonas, t):
+            if verificar(corredores, k, S):
+                return set(S)
+    return None
+
+def aprox_2(corredores):                            # emparejamiento maximal: |S| <= 2·OPT
+    S = set()
+    for u, v in corredores:
+        if u not in S and v not in S:
+            S |= {u, v}
+    return S
+
+corr = [('A','B'), ('B','C')]
+S = buscar(corr, 1)
+assert S == {'B'} and verificar(corr, 1, S)
+assert buscar(corr, 0) is None                      # límite k = 0
+assert not verificar(corr, 1, {'A'})                # deja B-C sin cubrir
+print('cobertura:', S, '| 2-aprox:', aprox_2(corr))
+
