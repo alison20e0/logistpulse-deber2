@@ -32,7 +32,7 @@ Solo usa la biblioteca estándar de Python 3.10+ (pytest para las pruebas).
 | `docs/sprints/` | Backlog, revisión y retrospectiva de los 3 sprints | Gestión |
 | `docs/presentacion_guion.md` | Guion de la exposición de 8–10 min | Comunicación |
 | `diagramas/` | Diagramas de estados y grafo con la ruta (PNG/SVG/DOT) | A, B |
-| `entrega/` | Informe en PDF y DOCX | Entrega |
+| `entrega/` | Informe en PDF y presentación (PPTX) | Entrega |
 
 ## Resultados clave
 
