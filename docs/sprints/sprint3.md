@@ -13,3 +13,4 @@
 | Qué funcionó | Qué mejorar | Lecciones |
 |---|---|---|
 | Las diez fichas con su verificador y su reducción, y las 128 pruebas en verde. Detectamos que el texto del correo C3 en el simulador describe otro problema (Dominating Set) y lo dejamos anotado. | Juntamos muchas tareas al final y los sprints se comprimieron en dos días. |Repartir el trabajo desde el primer día y hacer commits más pequeños durante el trabajo. |
+| Se completaron los entregables y pruebas clave del tramo final con buen ritmo | Ajustar los tiempos de revisión cruzada para no concentrarlos cerca de la entrega | Hacer una revisión conjunta corta antes del cierre de cada bloque para detectar pendientes a tiempo |
